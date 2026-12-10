@@ -84,28 +84,51 @@
       }
     }
 
-    .nav-bar {
+    /* 関連ツールリンクバー */
+    .related-tools {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 8px 10px;
       margin-bottom: 20px;
       font-size: 0.8rem;
     }
 
-    .nav-link {
-      color: var(--accent-hover);
-      text-decoration: none;
-      background-color: var(--card-bg);
-      border: 1px solid var(--accent-border);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-weight: 500;
-      transition: background-color 0.2s, border-color 0.2s;
+    .related-tools-label {
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 600;
     }
 
-    .nav-link:hover {
+    .related-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      color: var(--accent-hover);
+      background-color: var(--card-bg);
+      border: 1px solid var(--accent-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .related-tool-btn:hover {
       background-color: var(--accent-soft);
       border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .related-tool-btn.is-marunuki {
+      color: #6e2635;
+      background-color: #fdf4f6;
+      border-color: #ecc7cf;
+    }
+
+    .related-tool-btn.is-marunuki:hover {
+      background-color: #fae9ed;
+      border-color: #8b2635;
     }
 
     .card {
@@ -346,9 +369,12 @@
       <p>円形アイコンに単色・グラデーション・模様の枠線を追加できる無料ツール</p>
     </header>
 
-    <div class="nav-bar">
-      <a href="./index.html" class="nav-link">← 画像まるっとアイコンへ戻る</a>
-    </div>
+    <!-- 関連ツールリンクバー -->
+    <nav class="related-tools" aria-label="関連ツール">
+      <a href="./index.html" class="related-tool-btn">← ツール一覧トップへ</a>
+      <span class="related-tools-label">関連ツール：</span>
+      <a href="./marunuki.html" class="related-tool-btn is-marunuki">画像まるっとアイコン（円形切り抜き）→</a>
+    </nav>
 
     <div class="card" id="uploadCard">
       <div class="upload-area" id="dropZone">
