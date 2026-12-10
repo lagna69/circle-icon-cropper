@@ -544,6 +544,9 @@
 
           <div>
             <button class="btn-primary" id="downloadBtn">丸く切り抜いて保存</button>
+            <button class="btn-secondary" id="toFuchittringBtn" style="border-color: var(--accent-border); color: var(--accent-hover); font-weight: 600;">
+              このまま枠をつける（画像フチっとリングへ）→
+            </button>
             <button class="btn-secondary" id="resetBtn">別の画像を選ぶ</button>
           </div>
         </div>
@@ -654,6 +657,7 @@
     const sizeInput = document.getElementById("sizeInput");
     const maxSizeLabel = document.getElementById("maxSizeLabel");
     const downloadBtn = document.getElementById("downloadBtn");
+    const toFuchittringBtn = document.getElementById("toFuchittringBtn");
     const resetBtn = document.getElementById("resetBtn");
 
     let cropper = null;
@@ -774,15 +778,15 @@
       sizeInput.value = val;
     });
 
-    // 円形に切り抜いてダウンロード
-    downloadBtn.addEventListener("click", () => {
-      if (!cropper) return;
+    // 現在の切り抜き設定から円形Canvasを生成する共通関数
+    function createCroppedCircleCanvas(forcePngTransparent = false) {
+      if (!cropper) return null;
 
       let outputSize = parseInt(sizeInput.value, 10);
       if (isNaN(outputSize) || outputSize < 32) outputSize = 32;
       if (outputSize > maxShortSide) outputSize = maxShortSide;
 
-      const mimeType = formatSelect.value;
+      const mimeType = forcePngTransparent ? "image/png" : formatSelect.value;
 
       const squareCanvas = cropper.getCroppedCanvas({
         width: outputSize,
@@ -807,6 +811,15 @@
       ctx.clip();
       ctx.drawImage(squareCanvas, 0, 0, outputSize, outputSize);
 
+      return { circleCanvas, mimeType };
+    }
+
+    // 円形に切り抜いてダウンロード
+    downloadBtn.addEventListener("click", () => {
+      const result = createCroppedCircleCanvas(false);
+      if (!result) return;
+
+      const { circleCanvas, mimeType } = result;
       const extMap = {
         "image/png": "png",
         "image/webp": "webp",
@@ -816,6 +829,22 @@
       link.download = `circle-icon.${extMap[mimeType]}`;
       link.href = circleCanvas.toDataURL(mimeType, 0.92);
       link.click();
+    });
+
+    // 切り抜いた画像をそのまま「画像フチっとリング」へ引き継ぐ
+    toFuchittringBtn.addEventListener("click", () => {
+      const result = createCroppedCircleCanvas(true);
+      if (!result) return;
+
+      try {
+        sessionStorage.setItem(
+          "marunuki_to_fuchidori_image",
+          result.circleCanvas.toDataURL("image/png")
+        );
+        window.location.href = "./fuchittring.html";
+      } catch (e) {
+        alert("画像サイズが大きいため引き継ぎできませんでした。出力サイズを少し小さくしてお試しください。");
+      }
     });
 
     // 別の画像を選ぶ
