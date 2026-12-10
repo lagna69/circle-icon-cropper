@@ -37,33 +37,51 @@
       margin: 0 auto;
     }
 
-    header {
+    /* 大きめタイトル＋スレートブルー帯ヘッダー */
+    .title-banner {
+      background: linear-gradient(135deg, #2f5d8a 0%, #214569 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 24px 20px;
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(33, 69, 105, 0.16);
     }
 
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
-      position: relative;
+    .title-badge {
       display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      background-color: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
 
-    header h1::after {
-      content: "";
-      display: block;
-      width: 36px;
-      height: 2.5px;
-      background-color: var(--accent);
-      margin: 8px auto 0;
-      border-radius: 2px;
+    .title-banner h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.25;
+      margin-bottom: 8px;
     }
 
-    header p {
-      font-size: 0.85rem;
-      color: var(--text-sub);
+    .title-banner p {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.92);
+      margin: 0;
+    }
+
+    @media (max-width: 640px) {
+      .title-banner {
+        padding: 20px 16px;
+      }
+
+      .title-banner h1 {
+        font-size: 1.55rem;
+      }
     }
 
     .nav-bar {
@@ -322,9 +340,10 @@
 </head>
 <body>
   <div class="container">
-    <header>
+    <header class="title-banner">
+      <span class="title-badge">RING &amp; BORDER TOOL</span>
       <h1>画像フチっとリング</h1>
-      <p>円形アイコンに好きな色・グラデーション・模様の枠線を追加できる無料ツール</p>
+      <p>円形アイコンに単色・グラデーション・模様の枠線を追加できる無料ツール</p>
     </header>
 
     <div class="nav-bar">
