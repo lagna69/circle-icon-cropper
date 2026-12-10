@@ -39,35 +39,6 @@
       margin: 0 auto;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
-      position: relative;
-      display: inline-block;
-    }
-
-    header h1::after {
-      content: "";
-      display: block;
-      width: 36px;
-      height: 2px;
-      background-color: var(--accent);
-      margin: 8px auto 0;
-      border-radius: 2px;
-    }
-
-    header p {
-      font-size: 0.85rem;
-      color: var(--text-sub);
-    }
-
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -75,6 +46,59 @@
       padding: 24px;
       margin-bottom: 20px;
       box-shadow: 0 4px 16px rgba(60, 35, 42, 0.03);
+    }
+
+    /* 大きめタイトル＋ワインレッド帯ヘッダー */
+    .title-banner {
+      background: linear-gradient(135deg, #8b2635 0%, #6d1b28 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(109, 27, 40, 0.16);
+    }
+
+    .title-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      background-color: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .title-banner h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .title-banner p {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 4px;
+    }
+
+    .title-banner p:last-child {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 640px) {
+      .title-banner {
+        padding: 20px 16px;
+      }
+
+      .title-banner h1 {
+        font-size: 1.55rem;
+      }
     }
 
     /* アップロードエリア */
@@ -462,7 +486,8 @@
 </head>
 <body>
   <div class="container">
-    <header>
+    <header class="title-banner">
+      <span class="title-badge">BROWSER ICON TOOL</span>
       <h1>画像まるっとアイコン</h1>
       <p>SNSアイコン用・背景透過対応の無料円形切り抜きツール（ブラウザ完結で安全処理）</p>
       <p>画像はサーバーに送信されず、お使いのブラウザ内だけで安全に処理されます。</p>

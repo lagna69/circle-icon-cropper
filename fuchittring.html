@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>画像フチっとリング｜円形アイコンに枠線を追加する無料ツール</title>
+  <meta name="description" content="円形アイコンに単色・グラデーション・模様の枠線（リング）を無料で追加できるWebツールです。サーバー送信なしのブラウザ完結で安全。「画像まるっとアイコン」からの画像引継ぎにも対応しています。" />
+  <style>
+    :root {
+      --bg-color: #f3f6f9;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-sub: #526277;
+      --border-color: #dce3ec;
+      --accent: #2f5d8a;
+      --accent-hover: #214569;
+      --accent-soft: #eef4fa;
+      --accent-border: #bdd0e4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      position: relative;
+      display: inline-block;
+    }
+
+    header h1::after {
+      content: "";
+      display: block;
+      width: 36px;
+      height: 2.5px;
+      background-color: var(--accent);
+      margin: 8px auto 0;
+      border-radius: 2px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 0.8rem;
+    }
+
+    .nav-link {
+      color: var(--accent-hover);
+      text-decoration: none;
+      background-color: var(--card-bg);
+      border: 1px solid var(--accent-border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 500;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .nav-link:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(30, 41, 59, 0.04);
+    }
+
+    .handoff-banner {
+      display: none;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-hover);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      margin-bottom: 16px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .upload-area {
+      border: 1.5px dashed var(--accent-border);
+      background-color: var(--accent-soft);
+      border-radius: 10px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+      background-color: #e4eef8;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .upload-area p {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent-hover);
+      margin-bottom: 6px;
+    }
+
+    .upload-area span {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .workspace {
+      display: none;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .editor-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-stage {
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 340px;
+    }
+
+    .canvas-wrapper {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      overflow: hidden;
+      background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.1);
+    }
+
+    #previewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .preview-hint {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .value-badge {
+      color: var(--accent-hover);
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      background-color: #ffffff;
+      color: var(--text-main);
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 93, 138, 0.16);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .color-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px;
+      background-color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 8px;
+      background-color: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      color: var(--accent-hover);
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>画像フチっとリング</h1>
+      <p>円形アイコンに好きな色・グラデーション・模様の枠線を追加できる無料ツール</p>
+    </header>
+
+    <div class="nav-bar">
+      <a href="./index.html" class="nav-link">← 画像まるっとアイコンへ戻る</a>
+    </div>
+
+    <div class="card" id="uploadCard">
+      <div class="upload-area" id="dropZone">
+        <p>クリックして画像を選択、またはここにドラッグ＆ドロップ</p>
+        <span>対応形式：PNG / WebP / JPEG（丸抜き済み画像や正方形画像がおすすめです）</span>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" />
+      </div>
+    </div>
+
+    <div class="card workspace" id="workspace">
+      <div class="handoff-banner" id="handoffBanner">
+        「画像まるっとアイコン」で切り抜いた画像を引き継ぎました！お好みの枠線を選んでください。
+      </div>
+
+      <div class="editor-grid">
+        <div class="preview-stage">
+          <div class="canvas-wrapper">
+            <canvas id="previewCanvas" width="600" height="600"></canvas>
+          </div>
+          <p class="preview-hint">※四角い画像を選んだ場合も自動で正円に整えて枠をつけます</p>
+        </div>
+
+        <div class="side-panel">
+          <div class="control-group">
+            <label for="styleSelect">枠のデザイン</label>
+            <select id="styleSelect">
+              <option value="solid">単色カラー（シンプル）</option>
+              <option value="gradient">グラデーション（2色）</option>
+              <option value="double">二重線リング</option>
+              <option value="dashed">破線・ステッチ風</option>
+              <option value="dotted">ドット・パール風</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label>カラー設定</label>
+            <div class="color-row">
+              <div class="color-item">
+                <span id="color1Label">枠の色</span>
+                <input type="color" id="color1Input" value="#2f5d8a" />
+              </div>
+              <div class="color-item" id="color2Group" style="display: none;">
+                <span>グラデーション2色目</span>
+                <input type="color" id="color2Input" value="#7fb3e6" />
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="thicknessRange">
+              <span>枠の太さ</span>
+              <span class="value-badge" id="thicknessLabel">18 px</span>
+            </label>
+            <input type="range" id="thicknessRange" min="2" max="70" step="1" value="18" />
+          </div>
+
+          <div class="control-group">
+            <label for="formatSelect">出力形式</label>
+            <select id="formatSelect">
+              <option value="image/png">PNG（背景透過・高画質）</option>
+              <option value="image/webp">WebP（背景透過・軽量）</option>
+              <option value="image/jpeg">JPEG（背景白塗り・軽量）</option>
+            </select>
+          </div>
+
+          <div>
+            <button class="btn-primary" id="downloadBtn">枠をつけて保存</button>
+            <button class="btn-secondary" id="resetBtn">別の画像を選ぶ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>※ブラウザ内だけで完結する画像処理ツールです。画像は一切保存・収集されません。</p>
+    </footer>
+  </div>
+
+  <script>
+    const uploadCard = document.getElementById("uploadCard");
+    const workspace = document.getElementById("workspace");
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const handoffBanner = document.getElementById("handoffBanner");
+    const previewCanvas = document.getElementById("previewCanvas");
+    const ctx = previewCanvas.getContext("2d");
+
+    const styleSelect = document.getElementById("styleSelect");
+    const color1Input = document.getElementById("color1Input");
+    const color2Input = document.getElementById("color2Input");
+    const color1Label = document.getElementById("color1Label");
+    const color2Group = document.getElementById("color2Group");
+    const thicknessRange = document.getElementById("thicknessRange");
+    const thicknessLabel = document.getElementById("thicknessLabel");
+    const formatSelect = document.getElementById("formatSelect");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let sourceImage = null;
+    let outputSize = 512;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const sharedDataUrl = sessionStorage.getItem("marunuki_to_fuchidori_image");
+      if (sharedDataUrl) {
+        sessionStorage.removeItem("marunuki_to_fuchidori_image");
+        loadFromDataUrl(sharedDataUrl, true);
+      }
+    });
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) {
+        loadFromFile(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) {
+        loadFromFile(e.target.files[0]);
+      }
+    });
+
+    function loadFromFile(file) {
+      if (!file.type.startsWith("image/")) {
+        alert("画像ファイル（PNG / WebP / JPEG）を選択してください。");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => loadFromDataUrl(e.target.result, false);
+      reader.readAsDataURL(file);
+    }
+
+    function loadFromDataUrl(dataUrl, isHandoff) {
+      const img = new Image();
+      img.onload = () => {
+        sourceImage = img;
+        const shortSide = Math.min(img.naturalWidth, img.naturalHeight);
+        outputSize = Math.max(256, Math.min(1024, shortSide));
+        previewCanvas.width = outputSize;
+        previewCanvas.height = outputSize;
+
+        handoffBanner.style.display = isHandoff ? "block" : "none";
+        uploadCard.style.display = "none";
+        workspace.style.display = "block";
+        renderCanvas();
+      };
+      img.src = dataUrl;
+    }
+
+    styleSelect.addEventListener("change", () => {
+      if (styleSelect.value === "gradient") {
+        color1Label.textContent = "グラデーション1色目";
+        color2Group.style.display = "flex";
+      } else {
+        color1Label.textContent = "枠の色";
+        color2Group.style.display = "none";
+      }
+      renderCanvas();
+    });
+
+    color1Input.addEventListener("input", renderCanvas);
+    color2Input.addEventListener("input", renderCanvas);
+    thicknessRange.addEventListener("input", () => {
+      thicknessLabel.textContent = `${thicknessRange.value} px`;
+      renderCanvas();
+    });
+    formatSelect.addEventListener("change", renderCanvas);
+
+    function renderCanvas() {
+      if (!sourceImage) return;
+
+      const size = outputSize;
+      const center = size / 2;
+      const radius = size / 2;
+      const rawThickness = parseInt(thicknessRange.value, 10);
+      const borderWidth = Math.max(2, Math.round(rawThickness * (size / 512)));
+
+      ctx.clearRect(0, 0, size, size);
+
+      if (formatSelect.value === "image/jpeg") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(center, center, radius, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      const sw = sourceImage.naturalWidth;
+      const sh = sourceImage.naturalHeight;
+      const sMin = Math.min(sw, sh);
+      const sx = (sw - sMin) / 2;
+      const sy = (sh - sMin) / 2;
+      ctx.drawImage(sourceImage, sx, sy, sMin, sMin, 0, 0, size, size);
+
+      const style = styleSelect.value;
+      const c1 = color1Input.value;
+      const c2 = color2Input.value;
+
+      if (style === "solid") {
+        ctx.beginPath();
+        ctx.arc(center, center, radius - borderWidth / 2, 0, Math.PI * 2);
+        ctx.strokeStyle = c1;
+        ctx.lineWidth = borderWidth;
+        ctx.stroke();
+      } else if (style === "gradient") {
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.beginPath();
+        ctx.arc(center, center, radius - borderWidth / 2, 0, Math.PI * 2);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = borderWidth;
+        ctx.stroke();
+      } else if (style === "double") {
+        const outerW = Math.max(2, borderWidth * 0.42);
+        const innerW = Math.max(1.5, borderWidth * 0.24);
+        const gap = borderWidth * 0.28;
+
+        ctx.strokeStyle = c1;
+        ctx.beginPath();
+        ctx.arc(center, center, radius - outerW / 2, 0, Math.PI * 2);
+        ctx.lineWidth = outerW;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(center, center, radius - outerW - gap - innerW / 2, 0, Math.PI * 2);
+        ctx.lineWidth = innerW;
+        ctx.stroke();
+      } else if (style === "dashed") {
+        const ringRadius = radius - borderWidth / 2;
+        const circumference = 2 * Math.PI * ringRadius;
+        const dashCount = Math.max(12, Math.round(circumference / (borderWidth * 2.2)));
+        const step = circumference / dashCount;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(center, center, ringRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = c1;
+        ctx.lineWidth = borderWidth * 0.85;
+        ctx.setLineDash([step * 0.58, step * 0.42]);
+        ctx.stroke();
+        ctx.restore();
+      } else if (style === "dotted") {
+        const dotRadius = Math.max(2, borderWidth * 0.44);
+        const ringRadius = radius - dotRadius - 2;
+        const circumference = 2 * Math.PI * ringRadius;
+        const count = Math.max(12, Math.floor(circumference / (dotRadius * 2.8)));
+
+        ctx.fillStyle = c1;
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2;
+          const x = center + Math.cos(angle) * ringRadius;
+          const y = center + Math.sin(angle) * ringRadius;
+          ctx.beginPath();
+          ctx.arc(x, y, dotRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    downloadBtn.addEventListener("click", () => {
+      if (!sourceImage) return;
+      const mimeType = formatSelect.value;
+      const extMap = {
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/jpeg": "jpg"
+      };
+      const link = document.createElement("a");
+      link.download = `fuchittring-icon.${extMap[mimeType]}`;
+      link.href = previewCanvas.toDataURL(mimeType, 0.92);
+      link.click();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      sourceImage = null;
+      fileInput.value = "";
+      handoffBanner.style.display = "none";
+      workspace.style.display = "none";
+      uploadCard.style.display = "block";
+    });
+  </script>
+</body>
+</html>
