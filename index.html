@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circle Icon Cropper | 円形アイコン切り抜きツール</title>
+  <!-- 無料のオープンソースライブラリ（Cropper.js）をCDNから読み込み -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
+  <style>
+    :root {
+      --bg-color: #faf6f7;
+      --card-bg: #ffffff;
+      --text-main: #2a2426;
+      --text-sub: #736569;
+      --border-color: #ece2e5;
+      --accent: #c97b8b;
+      --accent-hover: #ae6272;
+      --accent-soft: #fdf4f6;
+      --accent-border: #ecc7cf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      position: relative;
+      display: inline-block;
+    }
+
+    header h1::after {
+      content: "";
+      display: block;
+      width: 36px;
+      height: 2px;
+      background-color: var(--accent);
+      margin: 8px auto 0;
+      border-radius: 2px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(60, 35, 42, 0.03);
+    }
+
+    /* アップロードエリア */
+    .upload-area {
+      border: 1.5px dashed var(--accent-border);
+      background-color: var(--accent-soft);
+      border-radius: 10px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+      background-color: #fae9ed;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .upload-area p {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent-hover);
+      margin-bottom: 6px;
+    }
+
+    .upload-area span {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* ワークスペース（初期状態は非表示） */
+    .workspace {
+      display: none;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .editor-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .crop-container {
+      width: 100%;
+      height: 360px;
+      background-color: #1e1e1e;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .crop-container img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* Cropper.jsの切り抜き枠を円形＆アクセントカラー枠に見せるスタイル */
+    .cropper-view-box,
+    .cropper-face {
+      border-radius: 50%;
+    }
+
+    .cropper-view-box {
+      outline: 2px solid var(--accent);
+      outline-color: var(--accent);
+    }
+
+    .cropper-point {
+      background-color: var(--accent);
+    }
+
+    /* プレビュー＆設定パネル */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .preview-box {
+      text-align: center;
+      padding: 16px;
+      background-color: var(--bg-color);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .preview-label {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    /* 透過確認用の市松模様背景 */
+    .preview-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin: 0 auto;
+      border: 2px solid var(--accent-border);
+      background-image: linear-gradient(45deg, #e7dfe2 25%, transparent 25%),
+        linear-gradient(-45deg, #e7dfe2 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e7dfe2 75%),
+        linear-gradient(-45deg, transparent 75%, #e7dfe2 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    #maxSizeLabel {
+      color: var(--accent-hover);
+      font-weight: 500;
+    }
+
+    .control-group small {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background-color: #fff;
+      color: var(--text-main);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(201, 123, 139, 0.18);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 8px;
+      background-color: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      color: var(--accent-hover);
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+    }
+
+    /* 広告配置予定スペース（収益化用の枠イメージ） */
+    .ad-placeholder {
+      border: 1px dashed var(--border-color);
+      background-color: rgba(255, 255, 255, 0.7);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #96878b;
+      margin-bottom: 20px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-top: 24px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .footer-link-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .footer-link-btn:hover {
+      color: var(--accent-hover);
+    }
+
+    /* モーダル（ポップアップ）スタイル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(42, 36, 38, 0.52);
+      z-index: 1000;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .modal-window {
+      width: 100%;
+      max-width: 600px;
+      max-height: 82vh;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(42, 36, 38, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .modal-close-icon {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      line-height: 1;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .modal-close-icon:hover {
+      color: var(--accent-hover);
+      background-color: rgba(201, 123, 139, 0.12);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .modal-body p {
+      margin-bottom: 12px;
+    }
+
+    .modal-body h3 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--accent-hover);
+      margin-top: 16px;
+      margin-bottom: 6px;
+    }
+
+    .modal-body h3:first-child {
+      margin-top: 0;
+    }
+
+    .modal-body ul {
+      padding-left: 18px;
+      margin-bottom: 12px;
+      color: var(--text-sub);
+    }
+
+    .modal-body li {
+      margin-bottom: 4px;
+    }
+
+    .modal-body a {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-all;
+    }
+
+    .modal-body a:hover {
+      color: var(--accent);
+    }
+
+    .modal-meta {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-modal-close {
+      padding: 8px 18px;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-modal-close:hover {
+      background-color: var(--accent-hover);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Circle Icon Cropper</h1>
+      <p>画像はサーバーに送信されず、お使いのブラウザ内だけで安全に処理されます。</p>
+    </header>
+
+    <!-- 上部：画像選択エリア -->
+    <div class="card" id="uploadCard">
+      <div class="upload-area" id="dropZone">
+        <p>クリックして画像を選択、またはここにドラッグ＆ドロップ</p>
+        <span>対応形式：JPEG / PNG / WebP（処理データは外部に保存されません）</span>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" />
+      </div>
+    </div>
+
+    <!-- 中央：編集・プレビューエリア -->
+    <div class="card workspace" id="workspace">
+      <div class="editor-grid">
+        <div>
+          <div class="crop-container">
+            <img id="targetImage" src="" alt="編集対象画像" />
+          </div>
+          <div class="control-group" style="margin-top: 14px;">
+            <label for="zoomRange">
+              <span>ズーム調整</span>
+              <span id="zoomPercentLabel">100%</span>
+            </label>
+            <input type="range" id="zoomRange" min="1" max="3" step="0.01" value="1" />
+          </div>
+        </div>
+
+        <div class="side-panel">
+          <div class="preview-box">
+            <span class="preview-label">仕上がりプレビュー</span>
+            <div class="preview-circle" id="previewCircle"></div>
+          </div>
+
+          <div class="control-group">
+            <label for="formatSelect">出力形式</label>
+            <select id="formatSelect">
+              <option value="image/png">PNG（背景透過・高画質）</option>
+              <option value="image/webp">WebP（背景透過・軽量）</option>
+              <option value="image/jpeg">JPEG（背景白塗り・軽量）</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="sizeInput">
+              <span>出力サイズ (px)</span>
+              <span id="maxSizeLabel">上限: - px</span>
+            </label>
+            <input type="number" id="sizeInput" min="32" step="1" />
+            <small>※元画像の短辺より大きくはできません</small>
+          </div>
+
+          <div>
+            <button class="btn-primary" id="downloadBtn">丸く切り抜いて保存</button>
+            <button class="btn-secondary" id="resetBtn">別の画像を選ぶ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 広告掲載用の枠イメージ -->
+    <div class="ad-placeholder">
+      広告
+    </div>
+
+    <footer>
+      <p>※ブラウザ内で完結する画像処理ツールです。画像は一切保存・収集されません。</p>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" data-modal-target="privacyModal">プライバシーポリシー</button>
+        <button type="button" class="footer-link-btn" data-modal-target="disclaimerModal">免責事項</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- プライバシーポリシー モーダル -->
+  <div class="modal-overlay" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 id="privacyTitle">プライバシーポリシー</h2>
+        <button type="button" class="modal-close-icon" aria-label="閉じる">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>[サイト名：Circle Icon Cropper]（以下、「当サイト」といいます）は、ユーザーの個人情報の取り扱いおよびプライバシー保護について、以下のとおりプライバシーポリシーを定めます。</p>
+
+        <h3>1. 画像データおよび入力情報の取り扱いについて</h3>
+        <p>当サイトが提供する画像切り抜き機能は、ユーザーのブラウザ内（クライアントサイド）のみで処理を行います。ユーザーが選択・読み込んだ画像データは当サイトのサーバーへ送信・保存・収集されることは一切ありません。</p>
+
+        <h3>2. 広告の配信について</h3>
+        <p>当サイトでは、第三者配信の広告サービス（Google AdSense 等）を利用する場合があります。広告配信事業者は、ユーザーの興味に応じた広告を表示するためにCookie（クッキー）や識別子を使用することがあります。Cookieを無効にする設定や広告に関する詳細は、各広告配信事業者のポリシーをご確認ください。</p>
+
+        <h3>3. アクセス解析ツールについて</h3>
+        <p>当サイトでは、サイトの利用状況や品質改善のためにアクセス解析ツールを利用する場合があります。これらのツールはトラフィックデータの収集のためにCookieを使用することがありますが、データは匿名で収集されており、個人を特定するものではありません。</p>
+
+        <h3>4. 個人情報の利用目的および第三者提供</h3>
+        <p>当サイトがお問い合わせフォーム等を通じて取得した個人情報は、お問い合わせへの回答や必要な連絡のためにのみ利用し、法令に基づく場合を除き、本人の同意なく第三者に提供しません。</p>
+
+        <h3>5. プライバシーポリシーの変更</h3>
+        <p>当サイトは、法令の変更やサービス内容の更新に応じて、本プライバシーポリシーを適宜見直し、改定することがあります。改定後のプライバシーポリシーは、当サイトに掲載された時点から効力を生じます。</p>
+
+        <h3>6. お問い合わせ先</h3>
+        <ul>
+          <li>運営者名：nemuriNe5.</li>
+          <li>
+            お問い合わせ窓口：
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLScsaj5Z57ZUSPxz6-ke2Y2FQvCAkbQ5Y1lp1YpwBsFQKRht8w/viewform" target="_blank" rel="noopener noreferrer">
+              お問い合わせフォーム（Google フォーム）
+            </a>
+          </li>
+        </ul>
+
+        <div class="modal-meta">
+          制定日：[2026年12月10日] / 最終改定日：[2026年12月10日]
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-modal-close">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 免責事項 モーダル -->
+  <div class="modal-overlay" id="disclaimerModal" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 id="disclaimerTitle">免責事項</h2>
+        <button type="button" class="modal-close-icon" aria-label="閉じる">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h3>1. サービスの提供および動作保証について</h3>
+        <p>当サイト（[サイト名：Circle Icon Cropper]）は、ブラウザ上で画像加工を行えるツールを無料で提供していますが、その完全性、正確性、有用性、安全性、および特定の目的への適合性について、いかなる保証も行いません。お使いの端末やブラウザの環境、画像ファイルの仕様等により、期待どおりに動作しない場合があります。</p>
+
+        <h3>2. 損害等の責任について</h3>
+        <p>当サイトの利用、または利用できなかったことによってユーザーまたは第三者に生じたいかなる損害（データの消失・破損、作業時間の損失、機器の不具合、その他の間接的・付随的損害を含みます）についても、当サイトおよび運営者は一切の責任を負いません。重要な元データは、必ずご自身でバックアップを取ったうえでご利用ください。</p>
+
+        <h3>3. 著作権・肖像権等の権利について</h3>
+        <p>当サイトを利用して加工・生成された画像に関する著作権、肖像権、商標権その他の権利関係については、ユーザーご自身の責任においてご確認・ご対応ください。第三者の権利を侵害する画像や、法令・公序良俗に反する画像の使用はお控えください。</p>
+
+        <h3>4. 外部リンクおよび広告について</h3>
+        <p>当サイトからリンクやバナー広告などによって他のサイトへ移動された場合、移動先サイトで提供される情報、サービス、商品等について当サイトは一切の責任を負いません。</p>
+
+        <h3>5. サービス内容の変更・停止</h3>
+        <p>当サイトは、事前の予告なくツールの仕様変更、機能追加、提供の中断または終了を行うことがあります。これによって生じるいかなる損害についても、当サイトは責任を負いません。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-modal-close">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cropper.js 本体 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const dropZone = document.getElementById("dropZone");
+    const uploadCard = document.getElementById("uploadCard");
+    const workspace = document.getElementById("workspace");
+    const targetImage = document.getElementById("targetImage");
+    const previewCircle = document.getElementById("previewCircle");
+    const zoomRange = document.getElementById("zoomRange");
+    const zoomPercentLabel = document.getElementById("zoomPercentLabel");
+    const formatSelect = document.getElementById("formatSelect");
+    const sizeInput = document.getElementById("sizeInput");
+    const maxSizeLabel = document.getElementById("maxSizeLabel");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let cropper = null;
+    let maxShortSide = 512;
+    let minShortSideZoomRatio = 1;
+
+    // クリックまたはドラッグ＆ドロップでファイル選択
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) {
+        loadImageFile(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) {
+        loadImageFile(e.target.files[0]);
+      }
+    });
+
+    // 画像読み込み処理（サーバー送信なし）
+    function loadImageFile(file) {
+      if (!file.type.startsWith("image/")) {
+        alert("画像ファイル（JPEG / PNG / WebP）を選択してください。");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          maxShortSide = Math.min(img.naturalWidth, img.naturalHeight);
+          sizeInput.max = maxShortSide;
+          sizeInput.value = Math.min(512, maxShortSide);
+          maxSizeLabel.textContent = `上限: ${maxShortSide}px`;
+
+          targetImage.src = event.target.result;
+          uploadCard.style.display = "none";
+          workspace.style.display = "block";
+
+          if (cropper) {
+            cropper.destroy();
+          }
+
+          cropper = new Cropper(targetImage, {
+            aspectRatio: 1,
+            viewMode: 1,
+            dragMode: "move",
+            preview: previewCircle,
+            autoCropArea: 0.8,
+            background: false,
+            guides: false,
+            center: false,
+            highlight: false,
+            cropBoxMovable: false,
+            cropBoxResizable: false,
+            toggleDragModeOnDblclick: false,
+            ready() {
+              const imageData = cropper.getImageData();
+              const cropBoxData = cropper.getCropBoxData();
+
+              const shortSideNatural = Math.min(imageData.naturalWidth, imageData.naturalHeight);
+              minShortSideZoomRatio = cropBoxData.width / shortSideNatural;
+
+              const currentScaleFromMin = imageData.ratio / minShortSideZoomRatio;
+              const clampedScale = Math.max(1, Math.min(3, currentScaleFromMin));
+
+              zoomRange.min = "1";
+              zoomRange.max = "3";
+              zoomRange.step = "0.01";
+              zoomRange.value = clampedScale.toFixed(2);
+              zoomPercentLabel.textContent = `${Math.round(clampedScale * 100)}%`;
+
+              if (currentScaleFromMin < 1) {
+                cropper.zoomTo(minShortSideZoomRatio);
+              }
+            },
+            zoom(event) {
+              if (!minShortSideZoomRatio) return;
+              const scaleFromMin = event.detail.ratio / minShortSideZoomRatio;
+              if (scaleFromMin < 1) {
+                event.preventDefault();
+                cropper.zoomTo(minShortSideZoomRatio);
+                zoomRange.value = "1.00";
+                zoomPercentLabel.textContent = "100%";
+                return;
+              }
+              const clamped = Math.min(3, scaleFromMin);
+              zoomRange.value = clamped.toFixed(2);
+              zoomPercentLabel.textContent = `${Math.round(clamped * 100)}%`;
+            }
+          });
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ズームスライダー操作
+    zoomRange.addEventListener("input", () => {
+      if (!cropper || !minShortSideZoomRatio) return;
+      const scaleFromMin = Math.max(1, parseFloat(zoomRange.value));
+      zoomPercentLabel.textContent = `${Math.round(scaleFromMin * 100)}%`;
+      cropper.zoomTo(minShortSideZoomRatio * scaleFromMin);
+    });
+
+    // 出力サイズの入力制限チェック
+    sizeInput.addEventListener("change", () => {
+      let val = parseInt(sizeInput.value, 10);
+      if (isNaN(val) || val < 32) val = 32;
+      if (val > maxShortSide) val = maxShortSide;
+      sizeInput.value = val;
+    });
+
+    // 円形に切り抜いてダウンロード
+    downloadBtn.addEventListener("click", () => {
+      if (!cropper) return;
+
+      let outputSize = parseInt(sizeInput.value, 10);
+      if (isNaN(outputSize) || outputSize < 32) outputSize = 32;
+      if (outputSize > maxShortSide) outputSize = maxShortSide;
+
+      const mimeType = formatSelect.value;
+
+      const squareCanvas = cropper.getCroppedCanvas({
+        width: outputSize,
+        height: outputSize,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: "high"
+      });
+
+      const circleCanvas = document.createElement("canvas");
+      circleCanvas.width = outputSize;
+      circleCanvas.height = outputSize;
+      const ctx = circleCanvas.getContext("2d");
+
+      if (mimeType === "image/jpeg") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, outputSize, outputSize);
+      }
+
+      ctx.beginPath();
+      ctx.arc(outputSize / 2, outputSize / 2, outputSize / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(squareCanvas, 0, 0, outputSize, outputSize);
+
+      const extMap = {
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/jpeg": "jpg"
+      };
+      const link = document.createElement("a");
+      link.download = `circle-icon.${extMap[mimeType]}`;
+      link.href = circleCanvas.toDataURL(mimeType, 0.92);
+      link.click();
+    });
+
+    // 別の画像を選ぶ
+    resetBtn.addEventListener("click", () => {
+      if (cropper) {
+        cropper.destroy();
+        cropper = null;
+      }
+      minShortSideZoomRatio = 1;
+      fileInput.value = "";
+      workspace.style.display = "none";
+      uploadCard.style.display = "block";
+    });
+
+    // モーダル開閉制御
+    const modalTriggers = document.querySelectorAll("[data-modal-target]");
+    const modals = document.querySelectorAll(".modal-overlay");
+
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (!modal) return;
+      modal.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeAllModals() {
+      modals.forEach((modal) => modal.classList.remove("is-open"));
+      document.body.style.overflow = "";
+    }
+
+    modalTriggers.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openModal(btn.getAttribute("data-modal-target"));
+      });
+    });
+
+    modals.forEach((modal) => {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+          closeAllModals();
+        }
+      });
+
+      const closeButtons = modal.querySelectorAll(".modal-close-icon, .btn-modal-close");
+      closeButtons.forEach((btn) => {
+        btn.addEventListener("click", closeAllModals);
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeAllModals();
+      }
+    });
+  </script>
+</body>
+</html>
