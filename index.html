@@ -48,6 +48,63 @@
       box-shadow: 0 4px 16px rgba(60, 35, 42, 0.03);
     }
 
+    /* 使い方・注意点ガイドカード */
+    .guide-card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .guide-list {
+      padding-left: 20px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .guide-list li {
+      margin-bottom: 6px;
+    }
+
+    .note-box {
+      background-color: #fdf0f3;
+      border: 1.5px solid #d496a4;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.84rem;
+      color: #2a2426;
+    }
+
+    .note-box strong {
+      color: #6e2635;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+
+    .note-list {
+      padding-left: 18px;
+      margin: 0;
+      color: #3a3033;
+    }
+
+    .note-list li {
+      margin-bottom: 5px;
+    }
+
+    .note-list li strong {
+      display: inline;
+      color: #2a2426;
+      font-size: 0.84rem;
+    }
+
+    .note-list li:last-child {
+      margin-bottom: 0;
+    }
+
     /* 大きめタイトル＋ワインレッド帯ヘッダー */
     .title-banner {
       background: linear-gradient(135deg, #8b2635 0%, #6d1b28 100%);
@@ -553,9 +610,29 @@
       </div>
     </div>
 
+    <!-- 使い方・注意点セクション -->
+    <section class="card guide-card" aria-label="使い方と注意点">
+      <h2>使い方</h2>
+      <ol class="guide-list">
+        <li><strong>画像をアップロード：</strong>上の枠をクリックするか、JPEG / PNG / WebP 画像をドラッグ＆ドロップします。</li>
+        <li><strong>位置とズームを調整：</strong>画像をドラッグして切り抜きたい位置に合わせ、スライダーで拡大・縮小します。</li>
+        <li><strong>形式・サイズを指定：</strong>出力形式（PNG・WebP・JPEG）と出力サイズ（px）を選びます。(例：500を選択→500x500pxで出力)</li>
+        <li><strong>保存または次へ進む：</strong>「丸く切り抜いて保存」でダウンロードするか、「このまま枠をつける（画像フチっとリングへ）→」を押すと、保存しなくても続けて切り抜いた画像に枠線を追加できます。</li>
+      </ol>
+
+      <div class="note-box">
+        <strong>「画像フチっとリング」へ引き継ぐときの注意点</strong>
+        <ul class="note-list">
+          <li><strong>サイズは丸抜き時の設定が反映されます：</strong>引き継がれる画像の解像度（px）は、本ツールで指定した「出力サイズ」が基準になります。大きめの枠をつけたい場合は、あらかじめ出力サイズを少し大きめにしておくのがおすすめです。</li>
+          <li><strong>出力形式はフチどり側で選び直せます：</strong>引き継ぎ時は背景透過を保てるPNGで渡されますが、保存する際の形式（PNG / WebP / JPEG）は「画像フチっとリング」側で自由に変更できます。</li>
+          <li><strong>大きな画像は引き継ぎに失敗することがあります：</strong>ブラウザの保存容量の都合でうまく渡せない場合は、出力サイズを少し小さくしてお試しください。</li>
+        </ul>
+      </div>
+    </section>
+
     <!-- 広告掲載用の枠イメージ -->
     <div class="ad-placeholder">
-      広告
+      広告貼れたらいいな
     </div>
 
     <footer>
