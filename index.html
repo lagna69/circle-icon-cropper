@@ -158,6 +158,53 @@
       }
     }
 
+    /* 関連ツールリンクバー（使用前にも表示） */
+    .related-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 10px;
+      margin-bottom: 20px;
+      font-size: 0.8rem;
+    }
+
+    .related-tools-label {
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .related-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      color: var(--accent-hover);
+      background-color: var(--card-bg);
+      border: 1px solid var(--accent-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .related-tool-btn:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .related-tool-btn.is-fuchittring {
+      color: #214569;
+      background-color: #eef4fa;
+      border-color: #bdd0e4;
+    }
+
+    .related-tool-btn.is-fuchittring:hover {
+      background-color: #dfeaf5;
+      border-color: #2f5d8a;
+    }
+
     /* アップロードエリア */
     .upload-area {
       border: 1.5px dashed var(--accent-border);
@@ -549,6 +596,12 @@
       <p>SNSアイコン用・背景透過対応の無料円形切り抜きツール（ブラウザ完結で安全処理）</p>
       <p>画像はサーバーに送信されず、お使いのブラウザ内だけで安全に処理されます。</p>
     </header>
+
+    <!-- 関連ツールリンクバー -->
+    <nav class="related-tools" aria-label="関連ツール">
+      <span class="related-tools-label">関連ツール：</span>
+      <a href="./fuchittring.html" class="related-tool-btn is-fuchittring">画像フチっとリング（枠線追加）→</a>
+    </nav>
 
     <!-- 上部：画像選択エリア -->
     <div class="card" id="uploadCard">
